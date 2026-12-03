@@ -1,72 +1,88 @@
 # Ontology Studio
 
-[简体中文](README.md) · [English](README.en.md)
+**English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Русский](README.ru.md)
 
-类 Palantir 的本体语义建模桌面程序（Electron + React + TypeScript）。用统一的语义层建模业务领域，并内置对本体的一致性校验与测试。
+A Palantir-style ontology semantic modeling desktop app (Electron + React + TypeScript).
 
-English: a Palantir-style ontology semantic modeling desktop app with built-in ontology testing.
+**Latest release:** [v0.1.0](https://github.com/gatesenman/ontology-studio/releases/tag/v0.1.0)
 
-## 截图
+A Palantir-style ontology semantic modeling desktop app (Electron + React + TypeScript). Model a business domain in one semantic layer, with built-in consistency checks and tests for the ontology.
 
-对象类型编辑器（物流示例本体）：
+[简体中文](README.md) · **English**
 
-![对象类型编辑器](docs/screenshots/object-types.png)
+- Visual editors for six kinds of ontology elements: object types, link types, action types, value types, metrics, and rules.
+- Sample instance management (edited as JSON), used to test rules and metrics.
+- A "Testing & Validation" panel: ontology validation, rule tests, metric evaluation, and instance type checks. The top bar shows the live validation error count.
+- A built-in logistics sample ontology ("Load sample") and a one-click "Clear".
+- JSON import / export. Desktop mode auto-saves to the user data directory; browser mode saves to localStorage.
 
-测试与校验面板（本体校验、规则测试、指标计算、实例类型检查）：
+> The UI is currently Chinese only. Screenshots are of the real app (built with `pnpm run build`, served by `vite preview`, opened in headless Chromium) with the built-in logistics sample ontology.
 
-![测试与校验面板](docs/screenshots/testing.png)
+Object type editor:
 
-## 概念模型
+Testing & Validation panel (ontology validation, rule tests, metric evaluation, instance type checks):
 
-| 概念 | 说明 |
+## Screenshots
+
+![Object type editor](docs/screenshots/object-types.png)
+
+*Object type editor*
+
+![Testing and validation panel](docs/screenshots/testing.png)
+
+*Testing and validation panel*
+
+## Features
+
+- Visual editors for six kinds of ontology elements: object types, link types, action types, value types, metrics, and rules.
+- Sample instance management (edited as JSON), used to test rules and metrics.
+- A "Testing & Validation" panel: ontology validation, rule tests, metric evaluation, and instance type checks. The top bar shows the live validation error count.
+- A built-in logistics sample ontology ("Load sample") and a one-click "Clear".
+- JSON import / export. Desktop mode auto-saves to the user data directory; browser mode saves to localStorage.
+
+## Requirements
+
+| Layer | Technology |
 |---|---|
-| 对象类型 Object Type | 领域实体类，含类型化的**对象属性**、主键与标题属性 |
-| 链接类型 Link Type | 两个对象类型之间的关系（一对一 / 一对多 / 多对多） |
-| 动作类型 Action Type | 用户可发起的修改（参数、修改目标、提交条件规则） |
-| 值类型 Value Type | 可复用的受约束语义类型（正则 / 数值范围 / 枚举） |
-| 指标 Metric | 对某对象类型实例集的聚合（count / sum / avg / min / max，支持过滤表达式） |
-| 规则 Rule | 对实例的布尔不变量（error / warning），可作为动作的提交条件 |
+| Desktop shell | Electron 33 (`electron/main.cjs`, `preload.cjs`; file I/O over IPC) |
+| UI | React 18 + TypeScript (strict), built with Vite 5 |
+| Core | Plain TypeScript: expression engine, validator, test engine, reducer-based state |
+| Tests / quality | Vitest 2, ESLint 9 + typescript-eslint |
+| Packaging | electron-builder (Linux AppImage) |
 
-## 测试能力
+## Installation
 
-「测试与校验」面板提供：
-
-- **本体校验** — API 名称规范与唯一性、跨实体引用完整性、表达式语法检查。
-- **规则测试** — 对样本实例逐条运行规则，报告通过 / 失败 / 违反实例。
-- **指标计算** — 按过滤与聚合定义即时计算指标值。
-- **实例类型检查** — 样本实例与对象类型属性模式的逐属性核对。
-
-表达式语言支持字面量、属性标识符、四则运算、比较与布尔逻辑（`&&`/`||`/`!` 或 `and`/`or`/`not`），在沙箱内求值，无宿主逃逸。
-
-## 运行
+Requires Node.js 20+ and pnpm.
 
 ```sh
 pnpm install
-pnpm run dev:desktop   # Vite 开发服务 + Electron 窗口
-pnpm run dev           # 仅浏览器（localStorage 持久化）
+pnpm run dev:desktop   # Vite dev server + Electron window
+pnpm run dev           # browser only (persists to localStorage)
 ```
 
-桌面模式下本体自动保存到用户数据目录的 `ontology.json`，支持导入 / 导出 JSON 文件。
+In desktop mode the ontology is auto-saved to `ontology.json` in the user data directory; JSON files can be imported and exported.
 
-## 开发
+> pnpm 10 and later do not run dependency install scripts by default (pnpm 12 fails outright with `Ignored build scripts: electron, esbuild`), which leaves the Electron binary missing. Run `pnpm approve-builds` and allow `electron` and `esbuild`, or use pnpm 9 (`corepack pnpm@9 install`).
 
-```sh
-pnpm run test        # vitest 单元测试（表达式引擎、校验器、测试引擎、存储）
-pnpm run typecheck   # strict TypeScript
-pnpm run lint        # eslint (typescript-eslint)
-pnpm run build       # 渲染层产物 dist/
-pnpm run dist        # electron-builder 打包 Linux AppImage
-```
+## Configuration
 
-## 文档格式
+No environment variables or config files are needed. Data locations:
 
-本体持久化为 `formatVersion: 1` 的单一 JSON 文档（见 `src/core/types.ts` 的 `Ontology`）。未知的 formatVersion 会被拒绝加载。
+| Mode | Storage |
+|---|---|
+| Desktop (Electron) | `app.getPath('userData')/ontology.json` |
+| Browser (`pnpm run dev`) | localStorage key `ontology-studio-document` |
 
-## 贡献
+The built-in sample ontology is loaded on first launch, or when the stored document can't be parsed.
 
-欢迎通过 Issue 和 Pull Request 参与，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。参与时请遵守 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
+## Contributing
 
-## 许可证
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security issues privately as described in [SECURITY.md](SECURITY.md), and follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) when participating.
 
-本仓库尚未附带 LICENSE 文件，许可证未指定。
+## Security
 
+Please report vulnerabilities privately via [GitHub Security Advisories](https://github.com/gatesenman/ontology-studio/security/advisories/new). Do not open public issues for security reports. See [SECURITY.md](SECURITY.md).
+
+## License
+
+This project is licensed under the MIT license. See the [LICENSE](LICENSE) file for details.
