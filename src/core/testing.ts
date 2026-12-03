@@ -185,7 +185,7 @@ function checkProperty(p: PropertyDef, value: unknown, problems: string[], value
  * @returns one entry per instance with its schema problems (possibly empty)
  */
 export function checkInstances(o: Ontology): TypeCheckResult[] {
-  return o.sampleInstances.map((inst) => {
+  const results = o.sampleInstances.map((inst) => {
     const objectType = o.objectTypes.find((t) => t.id === inst.objectTypeId)
     const problems: string[] = []
     if (!objectType) {
@@ -199,6 +199,33 @@ export function checkInstances(o: Ontology): TypeCheckResult[] {
         problems.push(`未知属性 “${key}”`)
       }
     }
-    return { instanceId: inst.id, objectTypeName: objectType.displayName, problems }
+    return { instanceId: inst.id, objectTypeName: objectType.displayName, problems, objectType }
   })
+  // 同一对象类型下主键值必须唯一
+  const byType = new Map<string, { instId: string; pk: unknown }[]>()
+  for (const r of results) {
+    const ot = (r as any).objectType
+    if (!ot?.primaryKey) continue
+    const inst = o.sampleInstances.find((s) => s.id === r.instanceId)
+    const pk = inst?.values[ot.primaryKey]
+    if (pk === undefined || pk === null) continue
+    const key = ot.id
+    const arr = byType.get(key) ?? []
+    arr.push({ instId: r.instanceId, pk })
+    byType.set(key, arr)
+  }
+  for (const rows of byType.values()) {
+    const seen = new Map<string, string>()
+    for (const row of rows) {
+      const k = JSON.stringify(row.pk)
+      const prior = seen.get(k)
+      if (prior !== undefined) {
+        const rec = results.find((x) => x.instanceId === row.instId)
+        rec?.problems.push(`主键值重复（已用于实例 “${prior}”）`)
+      } else {
+        seen.set(k, row.instId)
+      }
+    }
+  }
+  return results.map(({ objectType: _ot, ...rest }: any) => rest)
 }
