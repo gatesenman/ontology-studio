@@ -129,7 +129,31 @@ function typeOk(value: unknown, baseType: BaseType): boolean {
   }
 }
 
-function checkProperty(p: PropertyDef, value: unknown, problems: string[]): void {
+function checkValueTypeConstraints(p: PropertyDef, value: unknown, problems: string[], valueTypes: import('./types.ts').ValueType[]): void {
+  if (!p.valueTypeId) return
+  const vt = valueTypes.find((t) => t.id === p.valueTypeId)
+  if (!vt) return
+  const values = p.array && Array.isArray(value) ? value : [value]
+  for (const v of values) {
+    if (v === undefined || v === null) continue
+    if (vt.pattern && typeof v === 'string') {
+      try {
+        if (!new RegExp(vt.pattern).test(v)) problems.push(`属性 “${p.apiName}” 不符合值类型约束`)
+      } catch {
+        /* invalid pattern — ignore at instance-check time */
+      }
+    }
+    if (typeof v === 'number') {
+      if (vt.min !== undefined && v < vt.min) problems.push(`属性 “${p.apiName}” 小于值类型下限 ${vt.min}`)
+      if (vt.max !== undefined && v > vt.max) problems.push(`属性 “${p.apiName}” 大于值类型上限 ${vt.max}`)
+    }
+    if (vt.enumValues && vt.enumValues.length && !vt.enumValues.map(String).includes(String(v))) {
+      problems.push(`属性 “${p.apiName}” 不在值类型枚举中`)
+    }
+  }
+}
+
+function checkProperty(p: PropertyDef, value: unknown, problems: string[], valueTypes: import('./types.ts').ValueType[]): void {
   if (value === undefined || value === null) {
     if (p.required) problems.push(`缺少必填属性 “${p.apiName}”`)
     return
@@ -145,11 +169,14 @@ function checkProperty(p: PropertyDef, value: unknown, problems: string[]): void
         return
       }
     }
+    checkValueTypeConstraints(p, value, problems, valueTypes)
     return
   }
   if (!typeOk(value, p.baseType)) {
     problems.push(`属性 “${p.apiName}” 的类型不是 ${p.baseType}`)
+    return
   }
+  checkValueTypeConstraints(p, value, problems, valueTypes)
 }
 
 /**
@@ -165,7 +192,7 @@ export function checkInstances(o: Ontology): TypeCheckResult[] {
       return { instanceId: inst.id, objectTypeName: '?', problems: ['对象类型不存在'] }
     }
     for (const p of objectType.properties) {
-      checkProperty(p, inst.values[p.apiName], problems)
+      checkProperty(p, inst.values[p.apiName], problems, o.valueTypes)
     }
     for (const key of Object.keys(inst.values)) {
       if (!objectType.properties.some((p) => p.apiName === key)) {
