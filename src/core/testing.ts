@@ -121,9 +121,9 @@ function typeOk(value: unknown, baseType: BaseType): boolean {
     case 'geopoint':
       return typeof value === 'string'
     case 'integer':
-      return typeof value === 'number' && Number.isInteger(value)
+      return typeof value === 'number' && Number.isInteger(value) && Number.isFinite(value)
     case 'double':
-      return typeof value === 'number'
+      return typeof value === 'number' && Number.isFinite(value)
     case 'boolean':
       return typeof value === 'boolean'
   }
