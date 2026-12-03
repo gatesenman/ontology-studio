@@ -88,7 +88,7 @@ export function runMetric(o: Ontology, metric: Metric): MetricResult {
     }
     const nums = instances
       .map((inst) => inst.values[metric.propertyApiName ?? ''])
-      .filter((v): v is number => typeof v === 'number')
+      .filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
     if (nums.length === 0) {
       result.value = null
       return result
