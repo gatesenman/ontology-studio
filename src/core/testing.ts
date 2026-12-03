@@ -88,7 +88,7 @@ export function runMetric(o: Ontology, metric: Metric): MetricResult {
     }
     const nums = instances
       .map((inst) => inst.values[metric.propertyApiName ?? ''])
-      .filter((v): v is number => typeof v === 'number')
+      .filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
     if (nums.length === 0) {
       result.value = null
       return result
@@ -121,15 +121,39 @@ function typeOk(value: unknown, baseType: BaseType): boolean {
     case 'geopoint':
       return typeof value === 'string'
     case 'integer':
-      return typeof value === 'number' && Number.isInteger(value)
+      return typeof value === 'number' && Number.isInteger(value) && Number.isFinite(value)
     case 'double':
-      return typeof value === 'number'
+      return typeof value === 'number' && Number.isFinite(value)
     case 'boolean':
       return typeof value === 'boolean'
   }
 }
 
-function checkProperty(p: PropertyDef, value: unknown, problems: string[]): void {
+function checkValueTypeConstraints(p: PropertyDef, value: unknown, problems: string[], valueTypes: import('./types.ts').ValueType[]): void {
+  if (!p.valueTypeId) return
+  const vt = valueTypes.find((t) => t.id === p.valueTypeId)
+  if (!vt) return
+  const values = p.array && Array.isArray(value) ? value : [value]
+  for (const v of values) {
+    if (v === undefined || v === null) continue
+    if (vt.pattern && typeof v === 'string') {
+      try {
+        if (!new RegExp(vt.pattern).test(v)) problems.push(`属性 “${p.apiName}” 不符合值类型约束`)
+      } catch {
+        /* invalid pattern — ignore at instance-check time */
+      }
+    }
+    if (typeof v === 'number') {
+      if (vt.min !== undefined && v < vt.min) problems.push(`属性 “${p.apiName}” 小于值类型下限 ${vt.min}`)
+      if (vt.max !== undefined && v > vt.max) problems.push(`属性 “${p.apiName}” 大于值类型上限 ${vt.max}`)
+    }
+    if (vt.enumValues && vt.enumValues.length && !vt.enumValues.map(String).includes(String(v))) {
+      problems.push(`属性 “${p.apiName}” 不在值类型枚举中`)
+    }
+  }
+}
+
+function checkProperty(p: PropertyDef, value: unknown, problems: string[], valueTypes: import('./types.ts').ValueType[]): void {
   if (value === undefined || value === null) {
     if (p.required) problems.push(`缺少必填属性 “${p.apiName}”`)
     return
@@ -145,11 +169,14 @@ function checkProperty(p: PropertyDef, value: unknown, problems: string[]): void
         return
       }
     }
+    checkValueTypeConstraints(p, value, problems, valueTypes)
     return
   }
   if (!typeOk(value, p.baseType)) {
     problems.push(`属性 “${p.apiName}” 的类型不是 ${p.baseType}`)
+    return
   }
+  checkValueTypeConstraints(p, value, problems, valueTypes)
 }
 
 /**
@@ -158,20 +185,47 @@ function checkProperty(p: PropertyDef, value: unknown, problems: string[]): void
  * @returns one entry per instance with its schema problems (possibly empty)
  */
 export function checkInstances(o: Ontology): TypeCheckResult[] {
-  return o.sampleInstances.map((inst) => {
+  const results = o.sampleInstances.map((inst) => {
     const objectType = o.objectTypes.find((t) => t.id === inst.objectTypeId)
     const problems: string[] = []
     if (!objectType) {
       return { instanceId: inst.id, objectTypeName: '?', problems: ['对象类型不存在'] }
     }
     for (const p of objectType.properties) {
-      checkProperty(p, inst.values[p.apiName], problems)
+      checkProperty(p, inst.values[p.apiName], problems, o.valueTypes)
     }
     for (const key of Object.keys(inst.values)) {
       if (!objectType.properties.some((p) => p.apiName === key)) {
         problems.push(`未知属性 “${key}”`)
       }
     }
-    return { instanceId: inst.id, objectTypeName: objectType.displayName, problems }
+    return { instanceId: inst.id, objectTypeName: objectType.displayName, problems, objectType }
   })
+  // 同一对象类型下主键值必须唯一
+  const byType = new Map<string, { instId: string; pk: unknown }[]>()
+  for (const r of results) {
+    const ot = (r as any).objectType
+    if (!ot?.primaryKey) continue
+    const inst = o.sampleInstances.find((s) => s.id === r.instanceId)
+    const pk = inst?.values[ot.primaryKey]
+    if (pk === undefined || pk === null) continue
+    const key = ot.id
+    const arr = byType.get(key) ?? []
+    arr.push({ instId: r.instanceId, pk })
+    byType.set(key, arr)
+  }
+  for (const rows of byType.values()) {
+    const seen = new Map<string, string>()
+    for (const row of rows) {
+      const k = JSON.stringify(row.pk)
+      const prior = seen.get(k)
+      if (prior !== undefined) {
+        const rec = results.find((x) => x.instanceId === row.instId)
+        rec?.problems.push(`主键值重复（已用于实例 “${prior}”）`)
+      } else {
+        seen.set(k, row.instId)
+      }
+    }
+  }
+  return results.map(({ objectType: _ot, ...rest }: any) => rest)
 }

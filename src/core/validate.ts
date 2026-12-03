@@ -39,6 +39,15 @@ export function validateOntology(o: Ontology): ValidationIssue[] {
     ...o.metrics,
     ...o.rules,
   ]
+  const seenIds = new Map<string, string>()
+  for (const e of allEntities) {
+    const priorId = seenIds.get(e.id)
+    if (priorId !== undefined) {
+      push('error', e.kind, e.id, e.displayName, `实体 id “${e.id}” 与 “${priorId}” 重复`)
+    } else {
+      seenIds.set(e.id, e.displayName)
+    }
+  }
   const seen = new Map<string, string>()
   for (const e of allEntities) {
     if (!API_NAME.test(e.apiName)) {

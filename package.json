@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:node": "bun test tests/node",
     "dist": "vite build && electron-builder --linux AppImage"
   },
   "dependencies": {
