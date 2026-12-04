@@ -50,6 +50,10 @@ pnpm run dev           # 仅浏览器（localStorage 持久化）
 
 *测试与校验面板*
 
+![链接类型编辑器：「承运」（carries），源对象船舶、目标对象货运单，基数一对多](docs/screenshots/link-types.png)
+
+*链接类型编辑器：「承运」（carries），源对象船舶、目标对象货运单，基数一对多*
+
 ## 功能特性
 
 - Visual editors for six kinds of ontology elements: object types, link types, action types, value types, metrics, and rules.

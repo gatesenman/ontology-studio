@@ -32,6 +32,10 @@ Panel de pruebas y validación (validación de la ontología, pruebas de reglas,
 
 *Panel de pruebas y validación*
 
+![Editor de tipos de enlace: 承运 (carries) de 船舶 a 货运单, cardinalidad uno a muchos](docs/screenshots/link-types.png)
+
+*Editor de tipos de enlace: 承运 (carries) de 船舶 a 货运单, cardinalidad uno a muchos*
+
 ## Funciones
 
 - Editores visuales para seis tipos de elementos de ontología: tipos de objeto, tipos de enlace, tipos de acción, tipos de valor, indicadores y reglas.
