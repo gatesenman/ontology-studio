@@ -32,6 +32,10 @@ Leiste Prüfung und Validierung (Ontologieprüfung, Regeltests, Kennzahlenauswer
 
 *Prüf- und Validierungsbereich*
 
+![Linktyp-Editor: 承运 (carries) von 船舶 nach 货运单, Kardinalität eins-zu-viele](docs/screenshots/link-types.png)
+
+*Linktyp-Editor: 承运 (carries) von 船舶 nach 货运单, Kardinalität eins-zu-viele*
+
 ## Funktionen
 
 - Visuelle Editoren für sechs Arten von Ontologieelementen: Objekttypen, Verknüpfungstypen, Aktionstypen, Werttypen, Kennzahlen und Regeln.

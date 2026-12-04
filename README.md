@@ -32,6 +32,10 @@ Testing & Validation panel (ontology validation, rule tests, metric evaluation, 
 
 *Testing and validation panel*
 
+![Link type editor: 承运 (carries) from 船舶 to 货运单, cardinality one-to-many](docs/screenshots/link-types.png)
+
+*Link type editor: 承运 (carries) from 船舶 to 货运单, cardinality one-to-many*
+
 ## Features
 
 - Visual editors for six kinds of ontology elements: object types, link types, action types, value types, metrics, and rules.

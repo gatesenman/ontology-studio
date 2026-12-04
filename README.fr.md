@@ -32,6 +32,10 @@ Panneau de tests et validation (validation de l'ontologie, tests de règles, év
 
 *Panneau de tests et de validation*
 
+![Éditeur de types de lien : 承运 (carries) de 船舶 vers 货运单, cardinalité un-à-plusieurs](docs/screenshots/link-types.png)
+
+*Éditeur de types de lien : 承运 (carries) de 船舶 vers 货运单, cardinalité un-à-plusieurs*
+
 ## Fonctionnalités
 
 - Éditeurs visuels pour six sortes d'éléments d'ontologie : types d'objet, types de lien, types d'action, types de valeur, indicateurs et règles.

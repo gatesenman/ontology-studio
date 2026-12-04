@@ -32,6 +32,10 @@ Painel de testes e validação (validação da ontologia, testes de regras, aval
 
 *Painel de testes e validação*
 
+![Editor de tipos de ligação: 承运 (carries) de 船舶 para 货运单, cardinalidade um-para-muitos](docs/screenshots/link-types.png)
+
+*Editor de tipos de ligação: 承运 (carries) de 船舶 para 货运单, cardinalidade um-para-muitos*
+
 ## Funcionalidades
 
 - Editores visuais para seis tipos de elementos de ontologia: tipos de objeto, tipos de ligação, tipos de ação, tipos de valor, indicadores e regras.
