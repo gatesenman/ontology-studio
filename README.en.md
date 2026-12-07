@@ -14,17 +14,17 @@ A Palantir-style ontology semantic modeling desktop app (Electron + React + Type
 
 ## Screenshots
 
-> The UI is currently Chinese only. Screenshots are of the real app (built with `pnpm run build`, served by `vite preview`, opened in headless Chromium) with the built-in logistics sample ontology.
-
-Object type editor:
-
 ![Object type editor](docs/screenshots/object-types.png)
 
-Testing & Validation panel (ontology validation, rule tests, metric evaluation, instance type checks):
+*Object type editor*
 
-![Testing & Validation panel](docs/screenshots/testing.png)
+![Testing and validation panel](docs/screenshots/testing.png)
 
-Link types, action types (parameters, modification targets, submission criteria), metrics (aggregation + filter expression), and sample instances:
+*Testing and validation panel*
+
+![Link type editor: 承运 (carries) from 船舶 to 货运单, cardinality one-to-many](docs/screenshots/link-types.png)
+
+*Link type editor: 承运 (carries) from 船舶 to 货运单, cardinality one-to-many*
 
 ## Concepts
 
