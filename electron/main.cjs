@@ -1,3 +1,4 @@
+import { createRequire } from 'module';
 // Electron main process: window lifecycle plus file persistence IPC.
 const { app, BrowserWindow, ipcMain, dialog } = require('electron')
 const fs = require('node:fs')
@@ -70,3 +71,24 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })
+
+/* gatesenman: version-check + online-update + copyright */
+try {
+  const __gsuRequire = createRequire(import.meta.url);
+  const __gsu = __gsuRequire("./gatesenmanUpdateBridge.cjs");
+  const __electron = __gsuRequire('electron');
+  const __pkg = __gsuRequire("../package.json");
+  __gsu.registerGatesenmanUpdates({
+    app: __electron.app,
+    Menu: __electron.Menu,
+    dialog: __electron.dialog,
+    shell: __electron.shell,
+    ipcMain: __electron.ipcMain,
+    owner: 'gatesenman',
+    repo: "ontology-studio",
+    productName: __pkg.productName || __pkg.name || "ontology-studio",
+  });
+} catch (e) {
+  console.warn('[gatesenman-update] bridge failed', e);
+}
+
